@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
-	import { Toaster } from '$lib/components/ui/sonner/index.js';
-	import Logo from '$lib/img/logo_unibern@2x.png';
+	import { Toaster } from '#lib/components/ui/sonner/index.js';
+	import Logo from '#lib/img/logo_unibern@2x.png';
 
 	let { children } = $props();
 </script>

@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ["main", "master", "testenv"]
+    branches: ['main', 'master', 'testenv']
   workflow_dispatch:
 env:
   PUBLIC_API: ${{ vars.PUBLIC_API }}
@@ -26,8 +26,8 @@ jobs:
       - name: build
         env:
           # BASE_PATH: '/${{ github.event.repository.name }}'
-          BASE_PATH: ""
-          NODE_OPTIONS: "--max_old_space_size=9000"
+          BASE_PATH: ''
+          NODE_OPTIONS: '--max_old_space_size=9000'
         run: |
           pnpm run build
 
@@ -35,7 +35,7 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           # this should match the `pages` option in your adapter-static options
-          path: "build/"
+          path: 'build/'
 
   deploy:
     needs: build_site

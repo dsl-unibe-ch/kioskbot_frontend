@@ -1,19 +1,19 @@
 <script lang="ts">
-	import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
-	import { Textarea } from '$lib/components/ui/textarea/index.js';
-	import { Skeleton } from '$lib/components/ui/skeleton/index.js';
+	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { toast } from 'svelte-sonner';
-	import * as Sheet from '$lib/components/ui/sheet/index.js';
+	import * as Sheet from '#lib/components/ui/sheet/index.js';
 	import { TextareaAutosize } from 'runed';
-	import { PUBLIC_API } from '$env/static/public';
+	import { PUBLIC_API } from '$app/env/public';
 	import Send from '@lucide/svelte/icons/send';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { onMount, tick } from 'svelte';
 	import { marked } from 'marked';
 	import { fade, fly, slide } from 'svelte/transition';
 	import { page } from '$app/state';
-	import { building } from '$app/environment';
+	import { building } from '$app/env';
 
 	let messages: {
 		text?: string;
@@ -142,7 +142,9 @@
 				Diese Anwendung dient als Unterstützung bei der Suche nach Informationen im Zusammenhang mit
 				den Aktivitäten der Abteilung für Qualitätssicherung und -entwicklung der Universität Bern.
 			</li>
+
 			<li>Diese Anwendung richtet sich an die Angehörigen der Universität Bern.</li>
+
 			<li>
 				Der Chatbot ist für Informationen allgemeiner Art und nicht für persönliche oder
 				vertrauliche Anfragen vorgesehen. In solchen Fällen wenden Sie sich bitte direkt an die
@@ -215,7 +217,9 @@
 		<p class="mt-2 text-lg font-medium">Ideenlabot</p>
 		<p class="text-base font-normal">Der Bot beantwortet Fragen rund um das Ideenlabor</p>
 	{:else}
-		<p class="mt-2 text-lg font-medium">Der Bot beantwortet Fragen rund um die Abteilung für Qualitätssicherung und -entwicklung.</p>
+		<p class="mt-2 text-lg font-medium">
+			Der Bot beantwortet Fragen rund um die Abteilung für Qualitätssicherung und -entwicklung.
+		</p>
 	{/if}
 </h1>
 
@@ -376,7 +380,7 @@
 						target.form?.requestSubmit();
 					}
 				}}
-				data-sveltekit-keepfocus
+				data-sveltekit-reset="false"
 			/>
 			<Button type="submit" size="icon" class="hover:cursor-pointer" disabled={locked}>
 				{#if locked}
