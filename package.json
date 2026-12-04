@@ -49,6 +49,7 @@
 	},
 	"dependencies": {
 		"@inlang/paraglide-js": "^2.29.3",
+		"dompurify": "^3.5.1",
 		"marked": "^17.0.6",
 		"runed": "^0.37.1"
 	},

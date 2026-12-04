@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { toast } from 'svelte-sonner';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
 	import { TextareaAutosize } from 'runed';
@@ -11,14 +10,31 @@
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { onMount, tick } from 'svelte';
 	import { marked } from 'marked';
+	import DOMPurify from 'dompurify';
 	import { fade, fly, slide } from 'svelte/transition';
 	import { page } from '$app/state';
 	import { building } from '$app/env';
 
+	type Source = {
+		document_url: string;
+		title: string;
+		category: string;
+		document_location: string;
+		gathered_on: string;
+		score: number;
+		modified: string;
+		page_content: string;
+	};
+
+	type AgentResponse = {
+		output: string;
+		sources?: Source[];
+	};
+
 	let messages: {
 		text?: string;
-		response?: Promise<any>;
-		issuer: string;
+		response?: Promise<AgentResponse>;
+		issuer: 'user' | 'bot';
 	}[] = $state([]);
 	let qVal = $state('');
 
@@ -84,6 +100,9 @@
 		node.scrollIntoView();
 	};
 
+	const renderMarkdown = (text: string) =>
+		DOMPurify.sanitize(marked.parse(text, { async: false }), { USE_PROFILES: { html: true } });
+
 	const submitMessage = async (e: Event) => {
 		e.preventDefault();
 		if (!qVal.trim()) return; // Ignore empty messages
@@ -107,7 +126,7 @@
 		messages = [
 			...messages,
 			{
-				response: new Promise((resolve) => {
+				response: new Promise<AgentResponse>((resolve) => {
 					response.then((res) => {
 						if (res.ok) {
 							res.json().then((data) => {
@@ -230,7 +249,7 @@
 				Keine Nachrichten vorhanden. Bitte senden Sie eine Nachricht an den Informationskioskbot.
 			</p>
 		{:else}
-			{#each messages as message, index}
+			{#each messages as message, index (message)}
 				<div
 					class={[
 						'w-full max-w-2xl rounded-lg border border-gray-200  p-4 shadow-md',
@@ -250,7 +269,8 @@
 						{:then content}
 							<div transition:slide use:focus>
 								<div class="prose mb-2 text-gray-700 [&_a]:wrap-break-word">
-									{@html marked.parse(content.output)}
+									<!-- eslint-disable-next-line svelte/no-at-html-tags -- Markdown is sanitized before rendering. -->
+									{@html renderMarkdown(content.output)}
 								</div>
 								{#if content.sources && content.sources.length > 0}
 									<Sheet.Root>
@@ -262,7 +282,7 @@
 												<Sheet.Title>verwendete Quellen</Sheet.Title>
 											</Sheet.Header>
 											<div class=" h-full overflow-y-auto">
-												{#each content.sources as source}
+												{#each content.sources as source (source)}
 													<div class="mb-2">
 														<dl class="pl-2">
 															<dt class="text-sm font-semibold">Titel</dt>
@@ -271,7 +291,7 @@
 																	<a
 																		href={source.document_url}
 																		target="_blank"
-																		rel="noopener noreferrer"
+																		rel="external noopener noreferrer"
 																	>
 																		{source.title}
 																	</a>
@@ -291,7 +311,8 @@
 															<dd class="mb-1 text-xs">{source.modified}</dd>
 															<dt class="text-xs font-semibold text-gray-500">Inhalt</dt>
 															<dd class="prose mb-1 text-xs">
-																{@html marked.parse(source.page_content)}
+																<!-- eslint-disable-next-line svelte/no-at-html-tags -- Markdown is sanitized before rendering. -->
+																{@html renderMarkdown(source.page_content)}
 															</dd>
 														</dl>
 													</div>
