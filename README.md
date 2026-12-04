@@ -35,6 +35,12 @@ If on windows, execution policy restrictions are present, run
 `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
 
 The app will be available on http://localhost:5173 (default).
+In development, Vite proxies backend requests through the same origin using `PUBLIC_API` as
+the target. This avoids browser CORS restrictions; requests still reach the configured backend
+and may create or modify real data. Backend authentication, cookie, or origin policies may still
+require configuration. The proxy removes the local same-origin `Origin` header because the backend
+does not accept it; other origins are forwarded unchanged. The proxy is not used in production or
+preview.
 
 ## Build and preview
 
@@ -46,6 +52,7 @@ pnpm preview
 ## Useful scripts
 
 - `pnpm check` — Svelte type checks
+- `pnpm test` — Run tests
 - `pnpm lint` — Prettier check + ESLint
 - `pnpm format` — Format files with Prettier
 

@@ -13,7 +13,9 @@
 	import DOMPurify from 'dompurify';
 	import { fade, fly, slide } from 'svelte/transition';
 	import { page } from '$app/state';
-	import { building } from '$app/env';
+	import { building, dev } from '$app/env';
+
+	const api = dev ? '/__backend' : PUBLIC_API;
 
 	type Source = {
 		document_url: string;
@@ -54,7 +56,7 @@
 		console.log('Origin:', origin);
 		try {
 			// Attempt to fetch the API root to check if the server is reachable
-			const res = await fetch(`${PUBLIC_API}/initialize-agent?origin=${origin}`, {
+			const res = await fetch(`${api}/initialize-agent?origin=${origin}`, {
 				credentials: 'include'
 			});
 			if (res.ok) {
@@ -69,7 +71,7 @@
 	});
 
 	const submitFeedback = async (rating: number, comments: string) => {
-		const response = await fetch(`${PUBLIC_API}/send-feedback`, {
+		const response = await fetch(`${api}/send-feedback`, {
 			method: 'POST',
 			credentials: 'include',
 			headers: {
@@ -115,7 +117,7 @@
 			}
 		];
 		// Call the RAG agent API
-		const response = fetch(`${PUBLIC_API}/invoke-agent`, {
+		const response = fetch(`${api}/invoke-agent`, {
 			method: 'POST',
 			credentials: 'include',
 			headers: {
@@ -126,20 +128,24 @@
 		messages = [
 			...messages,
 			{
-				response: new Promise<AgentResponse>((resolve) => {
-					response.then((res) => {
-						if (res.ok) {
-							res.json().then((data) => {
-								resolve(data);
-							});
-						} else {
-							toast.error('Fehler beim Abrufen der Antwort. Bitte versuchen Sie es später erneut.');
-							resolve({
-								output: 'Es gab einen Fehler bei der Anfrage. Bitte versuchen Sie es später erneut.'
+				response: response
+					.then(async (res): Promise<AgentResponse> => {
+						if (!res.ok) {
+							throw new Error(`Agent request failed with HTTP ${res.status}`);
+						}
+						try {
+							return await res.json();
+						} catch (error) {
+							throw new Error(`Agent response is not valid JSON (HTTP ${res.status})`, {
+								cause: error
 							});
 						}
-					});
-				}),
+					})
+					.catch((error: unknown) => {
+						console.error('Agent request failed:', error);
+						toast.error('Fehler beim Abrufen der Antwort. Bitte versuchen Sie es später erneut.');
+						throw error;
+					}),
 				issuer: 'bot'
 			}
 		];
@@ -380,6 +386,10 @@
 									>
 								</form>
 							</div>
+						{:catch}
+							<p class="text-gray-700">
+								Es gab einen Fehler bei der Anfrage. Bitte versuchen Sie es später erneut.
+							</p>
 						{/await}
 					{:else}
 						<p class="mb-2 text-gray-700">{message.text}</p>
