@@ -215,8 +215,10 @@
 				Universitätsleitung zur Benutzung der IT-Ressourcen an der Universität Bern. Abrufbar unter:
 				<a
 					href="https://www.unibe.ch/unibe/portal/content/e152701/e332575/e332595/e371241/ul_ws_benutzung_it_ressourcen_ger.pdf"
-					target="_blank">ul_ws_benutzung_it_ressourcen_ger.pdf</a
+					target="_blank"
 				>
+					ul_ws_benutzung_it_ressourcen_ger.pdf
+				</a>
 			</li>
 			<li>
 				Die Universität Bern behält sich das Recht vor, diese Nutzungsbedingungen jederzeit zu
@@ -280,9 +282,9 @@
 								</div>
 								{#if content.sources && content.sources.length > 0}
 									<Sheet.Root>
-										<Sheet.Trigger class={buttonVariants({ variant: 'default' })}
-											>Quellen</Sheet.Trigger
-										>
+										<Sheet.Trigger class={buttonVariants({ variant: 'default' })}>
+											Quellen
+										</Sheet.Trigger>
 										<Sheet.Content class="w-full! sm:w-135!">
 											<Sheet.Header>
 												<Sheet.Title>verwendete Quellen</Sheet.Title>
@@ -381,9 +383,9 @@
 										id="feedback-comments_{index}"
 										class="mb-2"
 									/>
-									<Button type="submit" size="sm" disabled={typeof helpful[index] !== 'number'}
-										>Absenden</Button
-									>
+									<Button type="submit" size="sm" disabled={typeof helpful[index] !== 'number'}>
+										Absenden
+									</Button>
 								</form>
 							</div>
 						{:catch}
@@ -430,15 +432,17 @@
 			Der Informationskioskbot ist ein KI-gestützter Chatbot, der Benutzern hilft, Informationen,
 			die mit der Universität Bern zusammenhängen, schnell und einfach zu finden. Er wird vom <a
 				href="https://dsl.unibe.ch"
-				target="_blank">Data Science Lab (DSL)</a
-			> entwickelt.
+				target="_blank"
+			>
+				Data Science Lab (DSL)
+			</a> entwickelt.
 		</p>
 	{:else}
 		<p>
 			Der Chatbot ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut. Kontaktieren
-			Sie bei anhaltenden Problemen <a href="mailto:kb-support.dsl@unibe.ch"
-				>kb-support.dsl@unibe.ch</a
-			>.
+			Sie bei anhaltenden Problemen <a href="mailto:kb-support.dsl@unibe.ch">
+				kb-support.dsl@unibe.ch
+			</a>.
 		</p>
 	{/if}
 </div>
